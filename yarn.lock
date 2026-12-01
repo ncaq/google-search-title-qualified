@@ -647,10 +647,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/encoding-japanese@npm:^2.2.1":
-  version: 2.2.1
-  resolution: "@types/encoding-japanese@npm:2.2.1"
-  checksum: 10c0/406384eb5217ab28382ef8610fb411401ffdfb56bebf6344012f159af7b5169f84a59bb3800f44232612f15ccb285abc4574b7d3e695534fe67973c783d6ae7e
+"@types/encoding-japanese@npm:^2.4.0":
+  version: 2.4.0
+  resolution: "@types/encoding-japanese@npm:2.4.0"
+  dependencies:
+    encoding-japanese: "npm:*"
+  checksum: 10c0/45a736e0b7dfe3a4a1dce976bf07081e6dbfa831576ce95a75af3bd307c7e14890511143d0c49484293ce039b8a74785f8d7ffd7ee170ed8ccd3192902e0631a
   languageName: node
   linkType: hard
 
@@ -1904,10 +1906,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"encoding-japanese@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "encoding-japanese@npm:2.2.0"
-  checksum: 10c0/9d1f10dde16f59da8a8a1a04499dffa3e9926b0dbd7dfab8054570527b7e6de30c47e828851f42d2727af31586ec8049a84eeae593ad8b22eea10921fd269798
+"encoding-japanese@npm:*, encoding-japanese@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "encoding-japanese@npm:2.5.0"
+  checksum: 10c0/52423879602d203fb10bd474eb8996e39be47403efb07f66819162dc33ff7acfe71e776199f98a444b9058c90c1e200c7b96e0a9b66fd1217aa48be26d51f6bf
   languageName: node
   linkType: hard
 
@@ -2753,13 +2755,13 @@ __metadata:
     "@eslint/compat": "npm:^2.0.3"
     "@eslint/js": "npm:^10.0.1"
     "@types/chrome": "npm:^0.1.36"
-    "@types/encoding-japanese": "npm:^2.2.1"
+    "@types/encoding-japanese": "npm:^2.4.0"
     "@types/node": "npm:^24.10.13"
     "@types/webextension-polyfill": "npm:^0.12.3"
     async-sema: "npm:^3.1.1"
     date-fns: "npm:^2.30.0"
     dexie: "npm:^4.4.7"
-    encoding-japanese: "npm:^2.2.0"
+    encoding-japanese: "npm:^2.5.0"
     esbuild: "npm:^0.28.0"
     eslint: "npm:^10.1.0"
     eslint-config-prettier: "npm:^10.1.8"
