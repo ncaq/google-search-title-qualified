@@ -17,7 +17,6 @@ const gitignorePath = path.resolve(__dirname, ".gitignore");
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
-  eslintConfigPrettier,
   flatConfigs.recommended,
   flatConfigs.typescript,
   {
@@ -63,4 +62,7 @@ export default defineConfig(
       "no-alert": "warn",
     },
   },
+  // prettierと競合するルールを無効にします。
+  // flat configでは後の設定が優先されるため、他の設定より後に置く必要があります。
+  eslintConfigPrettier,
 );
