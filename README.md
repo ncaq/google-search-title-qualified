@@ -16,6 +16,8 @@ And URL.
 This rewrites Google's search results page to show Use the original title of your site as much as possible, instead of the Google-generated title.
 It is an extension that rewrites the Google search results page to display the original title of the site as much as possible.
 
+The Google-generated title is kept as a tooltip, so you can check it by hovering over the replaced title.
+
 URLs are also not shortened as much as possible.
 
 Firefox and Chrome are supported.
@@ -65,6 +67,9 @@ However, if you are using a mobile connection, you should be careful.
 これはGoogleの検索結果ページを書き換えて、
 Googleが生成したタイトルではなく、
 なるべくサイトオリジナルのタイトルを検索結果ページに表示する拡張機能です。
+
+Googleが生成したタイトルはツールチップに残すので、
+置き換えたタイトルにマウスカーソルを合わせると確認できます。
 
 URLも極力短縮させません。
 
