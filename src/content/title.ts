@@ -42,9 +42,14 @@ const pendingLinks = new Set<Element>();
  * 保留しているリンクが表示されたかもしれない変化を監視します。
  * 隠す側は属性とスタイルシートの組み合わせで表示を切り替えるので、属性の変化を見ます。
  * 例えばuBlacklistのブロックした結果を表示する切り替えは、ルート要素の属性の付け外しです。
+ * 検索結果ページは属性の変化が多く、表示の判定はスタイルの再計算を伴うので、
+ * 変化のたびには判定せず、次の描画の直前にまとめて一度だけ判定します。
+ * 判定するまでの変化は判定の結果に含まれるので、それまで監視を止めます。
+ * 判定の後も保留が残っていれば`resumePendingLinks`が監視を再開します。
  */
 const pendingObserver = new MutationObserver(() => {
-  resumePendingLinks();
+  pendingObserver.disconnect();
+  requestAnimationFrame(resumePendingLinks);
 });
 
 /**
