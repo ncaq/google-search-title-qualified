@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>google-search-title-qualified options</title>
+    <script src="/dist/options/main.js" defer></script>
+  </head>
+  <body>
+    <p>
+      <label for="fetch-concurrency">Number of parallel requests</label>
+      <input id="fetch-concurrency" type="number" step="1" required />
+    </p>
+    <p>
+      This is the number of pages fetched at the same time for each search
+      result page. Across all search result pages, up to 3 times this number of
+      pages are fetched at the same time. Lower it if the default is too heavy
+      for your network or machine. Raising it makes it more likely that sites
+      will rate limit you.
+    </p>
+  </body>
+</html>
