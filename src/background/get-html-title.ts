@@ -40,7 +40,8 @@ export async function getHtmlTitle(url: string): Promise<string | undefined> {
  * 解析してしまうと誤ったタイトルを表示してキャッシュしてしまいます。
  */
 export function isGoogleSorryPage(responseUrl: string): boolean {
-  // リダイレクトを経ていないレスポンスなどで空文字列になることがあります。
+  // `fetch`が返すレスポンスなら最終的なURLが入っていますが、
+  // 解析できない値で例外を投げてタイトルの取得ごと失敗させないようにします。
   if (!URL.canParse(responseUrl)) {
     return false;
   }
