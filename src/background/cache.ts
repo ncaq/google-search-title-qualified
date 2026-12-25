@@ -24,10 +24,10 @@ interface TitleCache {
 }
 
 /** タイトルをキャッシュするためのテーブル。 */
-const titleCacheTable = db.table("titleCache") as Dexie.Table<
+const titleCacheTable: Dexie.Table<TitleCache, string> = db.table<
   TitleCache,
   string
->;
+>("titleCache");
 
 /** URLを使ってタイトルをキャッシュから取得します。 */
 export async function getTitleCache(url: string): Promise<string | undefined> {
@@ -85,7 +85,12 @@ export function bootCacheManager(): void {
       clearOldCacheFloating();
     }
   });
-  alarms.create(CACHE_CLEANUP_ALARM, {
-    periodInMinutes: cacheCleanupIntervalMinutes,
-  });
+  alarms
+    .create(CACHE_CLEANUP_ALARM, {
+      periodInMinutes: cacheCleanupIntervalMinutes,
+    })
+    .catch((err: unknown) => {
+      // eslint-disable-next-line no-console
+      console.error("alarms.create is error.", err);
+    });
 }
