@@ -33,22 +33,28 @@ export async function readBodyPrefix(
 }
 
 /**
- * ストリームからチャンクを合計で最大`remaining`バイトになるまで読み込みます。
+ * ストリームからチャンクを合計で最大`maxBytes`バイトになるまで読み込みます。
  * 上限に達したらストリームをキャンセルして、通信を中断します。
+ * チャンクの大きさは相手のサーバ次第で、細切れに送られてくると数が非常に多くなります。
+ * 再帰で配列を連結していくとチャンクの数の二乗の時間がかかるので、
+ * ループで1つの配列に追加していきます。
  */
 async function readChunks(
   reader: ReadableStreamDefaultReader<Uint8Array>,
-  remaining: number,
+  maxBytes: number,
 ): Promise<Uint8Array[]> {
-  if (remaining <= 0) {
-    await reader.cancel();
-    return [];
+  const chunks: Uint8Array[] = [];
+  let remaining = maxBytes;
+  while (remaining > 0) {
+    const result = await reader.read();
+    if (result.done) {
+      return chunks;
+    }
+    // 上限をまたぐチャンクは上限ちょうどで切り詰めます。
+    const chunk = result.value.subarray(0, remaining);
+    chunks.push(chunk);
+    remaining -= chunk.length;
   }
-  const result = await reader.read();
-  if (result.done) {
-    return [];
-  }
-  // 上限をまたぐチャンクは上限ちょうどで切り詰めます。
-  const chunk = result.value.subarray(0, remaining);
-  return [chunk, ...(await readChunks(reader, remaining - chunk.length))];
+  await reader.cancel();
+  return chunks;
 }
