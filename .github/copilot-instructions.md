@@ -8,7 +8,33 @@
 全角記号より半角記号を優先して使ってください。
 特に全角括弧は禁止。
 
+## 開発環境
+
+開発環境はNix Flakesで定義しています。
+direnvを使っていれば自動で開発シェルに入り、
+`node_modules`も`package-lock.json`からNixが用意します。
+direnvを使わない場合は`nix develop`で入ります。
+
 ## 重要コマンド
+
+### 全体の検査
+
+CIと同じ検査をまとめて実行します。
+フォーマットの検査、リント、ビルドを含みます。
+
+```console
+nix flake check
+```
+
+Nixのサンドボックスにはネットワークが無いため、
+`nix flake check`でのビルドは`manifest.json.make.ts`にGoogleのドメイン一覧を取得させず、
+環境変数`GOOGLE_SUPPORTED_DOMAINS_FILE`で固定の一覧を読ませています。
+
+### Nixやワークフローなども含めたフォーマット
+
+```console
+nix fmt
+```
 
 ### フォーマット
 
