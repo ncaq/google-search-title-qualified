@@ -25,19 +25,21 @@ function isPlausibleTitle(newTitle: string, currentTitle: string): boolean {
  * 表示中のタイトルと取得結果から、新しく表示するべきタイトルを決めます。
  * 書き換える必要がない場合は`undefined`を返します。
  *
- * エラーステータスコードがある場合は`タイトル [404]`のように末尾に追記します。
- * エラーページのタイトルは`404 Not Found`のように元のページの情報を持たないことが多いので、
- * 通常の取得結果と同じ基準で妥当でないと判定したものは使わず、
- * 表示中のタイトルにステータスコードだけを追記します。
+ * エラーステータスコードがある場合は、
+ * 表示中のタイトルの末尾に`タイトル [404]`のように追記します。
+ * エラーページのタイトルは`404 Not Found`やサイト名などで検索結果のページの情報を持たず、
+ * 置き換えるとどのページが死んでいるのか分からなくなるので、
+ * 取得したタイトルがあっても使いません。
  */
 export function decideTitle(
   currentTitle: string,
   { title, errorStatus }: TitleResult,
 ): string | undefined {
-  const plausibleTitle =
-    title != null && isPlausibleTitle(title, currentTitle) ? title : undefined;
-  if (errorStatus == null) {
-    return plausibleTitle;
+  if (errorStatus != null) {
+    return `${currentTitle} [${errorStatus.toString()}]`;
   }
-  return `${plausibleTitle ?? currentTitle} [${errorStatus.toString()}]`;
+  if (title != null && isPlausibleTitle(title, currentTitle)) {
+    return title;
+  }
+  return undefined;
 }

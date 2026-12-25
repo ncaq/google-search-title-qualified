@@ -1,6 +1,5 @@
 import { extractTitle } from "./extract-title";
 import { fetchPage } from "./fetch-page";
-import { classifyHttpStatus } from "./http-status";
 
 /** URLからHTMLを取得した結果。 */
 export interface HtmlTitle {
@@ -23,41 +22,21 @@ export async function getHtmlTitle(url: string): Promise<HtmlTitle> {
       console.warn(
         `${url}: response is not ok. Status: ${status.toString()}, StatusText: ${JSON.stringify(response.statusText)}`,
       );
-      // タイトルに追記しないステータスの場合、
-      // ボット判定のページなどの本来のページと関係ないタイトルを取得しても使い道がないので本文を読みません。
-      if (classifyHttpStatus(status) === "other") {
-        return { title: undefined, status };
-      }
+      // エラーページのタイトルは`404 Not Found`やサイト名やボット判定のページのものなどで、
+      // 検索結果のページの情報を持たず使い道がないので本文を読みません。
+      return { title: undefined, status };
     }
-    return { title: await getResponseTitle(response, url), status };
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error("getHtmlTitle error", err, url);
-    return { title: undefined, status: undefined };
-  }
-}
-
-/**
- * レスポンスの本文からタイトルを取得します。
- * 本文の解析に失敗してもステータスコードは呼び出し元に返したいので、
- * 例外は投げずに`undefined`を返します。
- */
-async function getResponseTitle(
-  response: Response,
-  url: string,
-): Promise<string | undefined> {
-  try {
     const title = await extractTitle(response);
     if (title == null) {
       // eslint-disable-next-line no-console
       console.warn(`extractTitle returned undefined. url: ${url}`);
-      return undefined;
+      return { title: undefined, status };
     }
-    return cleanTitle(title);
+    return { title: cleanTitle(title), status };
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.error("getResponseTitle error", err, url);
-    return undefined;
+    console.error("getHtmlTitle error", err, url);
+    return { title: undefined, status: undefined };
   }
 }
 
