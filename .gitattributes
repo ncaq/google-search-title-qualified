@@ -1,0 +1,5 @@
+# `yarn archive`(`git archive`)で作るMozilla向けのソースアーカイブから除外するファイル。
+# addons.mozilla.orgはシンボリックリンクを含むtarアーカイブを拒否する。
+# シンボリックリンクを追加するときはここにも追加すること。
+# `CLAUDE.md`のリンク先の`.github/copilot-instructions.md`はアーカイブに残る。
+CLAUDE.md export-ignore
