@@ -33,9 +33,7 @@ export function onMessageListener(
 /**
  * バックグラウンドメッセージを非同期で処理します。
  */
-async function handleMessage(
-  message: BackgroundMessage,
-): Promise<BackgroundResponse> {
+async function handleMessage(message: BackgroundMessage): Promise<BackgroundResponse> {
   const { url } = message;
   // PDFは読み込まない
   if (url.endsWith(".pdf")) {

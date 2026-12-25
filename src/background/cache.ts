@@ -24,10 +24,7 @@ interface TitleCache {
 }
 
 /** タイトルをキャッシュするためのテーブル。 */
-const titleCacheTable: Dexie.Table<TitleCache, string> = db.table<
-  TitleCache,
-  string
->("titleCache");
+const titleCacheTable: Dexie.Table<TitleCache, string> = db.table<TitleCache, string>("titleCache");
 
 /** URLを使ってタイトルをキャッシュから取得します。 */
 export async function getTitleCache(url: string): Promise<string | undefined> {
@@ -35,10 +32,7 @@ export async function getTitleCache(url: string): Promise<string | undefined> {
 }
 
 /** キャッシュを保存します。 */
-export async function saveCache(
-  url: string,
-  title: string | undefined,
-): Promise<string> {
+export async function saveCache(url: string, title: string | undefined): Promise<string> {
   return titleCacheTable.put({ url, title, createdAt: new Date() });
 }
 

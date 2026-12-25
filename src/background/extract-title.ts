@@ -6,9 +6,7 @@ import { detectEncoding, type Encoding } from "./encoding";
  * ページの取得結果を受け取り、そのページのタイトルを抽出します。
  * ページの取得結果の文字コードなどはまだ不明なので、blobを取得できるResponseを受け取ります。
  */
-export async function extractTitle(
-  response: Response,
-): Promise<string | undefined> {
+export async function extractTitle(response: Response): Promise<string | undefined> {
   // `encodingJapanese`は`string`に完全になってない`Array`を要求するため、`blob`でレスポンスを消費します。
   const blob = await response.blob();
   const text = await blob.text();
@@ -26,10 +24,7 @@ export async function extractTitle(
   }
   // 他のエンコードでencoding-japaneseが対応しているものは変換を試みます。
   if (["SJIS", "EUCJP"].includes(encoding)) {
-    return encodingJapaneseTitle(
-      new Uint8Array(await blob.arrayBuffer()),
-      encoding,
-    );
+    return encodingJapaneseTitle(new Uint8Array(await blob.arrayBuffer()), encoding);
   }
   // 対応していないエンコードの場合は警告を出力します。
   // eslint-disable-next-line no-console

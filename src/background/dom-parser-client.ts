@@ -47,9 +47,7 @@ export async function queryCharset(text: string): Promise<string | undefined> {
   if (workDOMParser) {
     const domParser = new DOMParser();
     const dom = domParser.parseFromString(text, "text/html");
-    return (
-      dom.querySelector("meta[charset]")?.getAttribute("charset") ?? undefined
-    );
+    return dom.querySelector("meta[charset]")?.getAttribute("charset") ?? undefined;
   } else {
     return await sendToOffscreen({
       target: "offscreen",
@@ -62,16 +60,12 @@ export async function queryCharset(text: string): Promise<string | undefined> {
 /**
  * `meta[http-equiv="Content-Type"]`を取得します。
  */
-export async function queryContentType(
-  text: string,
-): Promise<string | undefined> {
+export async function queryContentType(text: string): Promise<string | undefined> {
   if (workDOMParser) {
     const domParser = new DOMParser();
     const dom = domParser.parseFromString(text, "text/html");
     return (
-      dom
-        .querySelector('meta[http-equiv="Content-Type"]')
-        ?.getAttribute("content") ?? undefined
+      dom.querySelector('meta[http-equiv="Content-Type"]')?.getAttribute("content") ?? undefined
     );
   } else {
     return await sendToOffscreen({
