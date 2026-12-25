@@ -12,6 +12,13 @@ export async function getHtmlTitle(url: string): Promise<string | undefined> {
       );
       return undefined;
     }
+    if (isGoogleSorryPage(response.url)) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `${url}: redirected to Google sorry page. response.url: ${response.url}`,
+      );
+      return undefined;
+    }
     const title = await extractTitle(response);
     if (title == null) {
       // eslint-disable-next-line no-console
@@ -24,6 +31,24 @@ export async function getHtmlTitle(url: string): Promise<string | undefined> {
     console.error("getHtmlTitle error", err, url);
     return undefined;
   }
+}
+
+/**
+ * リダイレクトされた最終的なURLがGoogleのbot確認ページかを判定します。
+ * YouTubeなどのGoogleのサービスは自動化されたアクセスを疑うとこのページに転送します。
+ * このページのタイトルは目的のページのタイトルではないので、
+ * 解析してしまうと誤ったタイトルを表示してキャッシュしてしまいます。
+ */
+export function isGoogleSorryPage(responseUrl: string): boolean {
+  // リダイレクトを経ていないレスポンスなどで空文字列になることがあります。
+  if (!URL.canParse(responseUrl)) {
+    return false;
+  }
+  const url = new URL(responseUrl);
+  return (
+    (url.hostname === "www.google.com" || url.hostname === "google.com") &&
+    url.pathname.startsWith("/sorry/")
+  );
 }
 
 /**
