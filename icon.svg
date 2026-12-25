@@ -4,7 +4,7 @@
   <circle cx="61" cy="36" r="5" fill="#80868b"/>
   <circle cx="74" cy="36" r="5" fill="#80868b"/>
   <circle cx="87" cy="36" r="5" fill="#80868b"/>
-  <path d="M 16 64 H 84" stroke="#e8710a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 20 64 H 84" stroke="#e8710a" stroke-width="8" stroke-linecap="round"/>
   <path d="M 78 53 L 98 64 L 78 75 Z" fill="#e8710a"/>
   <rect x="16" y="84" width="96" height="16" rx="8" fill="#4285f4"/>
 </svg>
