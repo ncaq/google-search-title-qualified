@@ -1,8 +1,13 @@
 import { isLeft } from "fp-ts/lib/Either";
-import { BackgroundMessage, BackgroundResponse } from "../message";
+import {
+  BackgroundMessage,
+  BackgroundResponse,
+  type TitleResult,
+} from "../message";
 import { getTitleCache, saveCache } from "./cache";
 import { getHtmlTitle } from "./get-html-title";
 import { getTwitterTitle } from "./get-twitter";
+import { classifyHttpStatus } from "./http-status";
 
 /**
  * バックグラウンド向けのメッセージかを同期的に判定し、
@@ -41,16 +46,45 @@ async function handleMessage(
   if (url.endsWith(".pdf")) {
     return undefined;
   }
-  const cacheTitle = await getTitleCache(url);
-  if (cacheTitle == null) {
-    // TwitterのAPIかHTMLのtitleタグを取得。
-    const title = (await getTwitterTitle(url)) ?? (await getHtmlTitle(url));
-    // あえてPromiseの終了を待たずに非同期でキャッシュを保存します。
-    saveCache(url, title).catch((err: unknown) => {
-      // eslint-disable-next-line no-console
-      console.error("saveCache is error", err, url, title);
-    });
-    return title;
+  const cache = await getTitleCache(url);
+  if (cache != null) {
+    return cache;
   }
-  return cacheTitle;
+  const { result, cacheable } = await fetchTitle(url);
+  if (cacheable) {
+    // あえてPromiseの終了を待たずに非同期でキャッシュを保存します。
+    saveCache(url, result).catch((err: unknown) => {
+      // eslint-disable-next-line no-console
+      console.error("saveCache is error", err, url, result);
+    });
+  }
+  return result;
+}
+
+/**
+ * TwitterのAPIかHTMLのtitleタグからタイトルを取得して、
+ * HTTPステータスコードに応じてタイトルへの追記とキャッシュの可否を決めます。
+ */
+async function fetchTitle(
+  url: string,
+): Promise<{ result: TitleResult; cacheable: boolean }> {
+  // oEmbedのステータスコードはツイート自体のものではないので、Twitterの経路では追記しません。
+  const twitterTitle = await getTwitterTitle(url);
+  if (twitterTitle != null) {
+    return { result: { title: twitterTitle }, cacheable: true };
+  }
+  const { title, status } = await getHtmlTitle(url);
+  if (status == null) {
+    return { result: { title }, cacheable: true };
+  }
+  switch (classifyHttpStatus(status)) {
+    case "ok":
+    case "other":
+      return { result: { title }, cacheable: true };
+    case "gone":
+      return { result: { title, errorStatus: status }, cacheable: true };
+    case "transient":
+      // 一時的な失敗をキャッシュすると、復旧した後もエラー表示が残ってしまいます。
+      return { result: { title, errorStatus: status }, cacheable: false };
+  }
 }
