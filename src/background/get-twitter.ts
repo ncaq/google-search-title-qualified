@@ -1,18 +1,26 @@
 import * as t from "io-ts";
 import { prettyTwitter } from "./dom-parser-client";
 import { fetchPage } from "./fetch-page";
+import {
+  failureFromError,
+  isRetryableStatus,
+  permanentFailure,
+  type TitleResult,
+} from "./title-result";
 
 const twitterOembed = t.type({
   html: t.string,
 });
 
 /** Twitterはブラウザ向けにはSSRしないため、専用のAPIを使ってタイトルを全取得します。 */
-export async function getTwitterTitle(
-  urlString: string,
-): Promise<string | undefined> {
+export async function getTwitterTitle(urlString: string): Promise<TitleResult> {
+  // 不正なURLはTwitterのURLではないので、ここでは失敗として扱いません。
+  if (!URL.canParse(urlString)) {
+    return { type: "notApplicable" };
+  }
   try {
     const url = new URL(urlString);
-    // TwitterのURLやツイートのURLじゃない場合は`undefined`を返します。
+    // TwitterのURLやツイートのURLじゃない場合は対象外です。
     if (
       !(
         (url.hostname === "twitter.com" ||
@@ -22,7 +30,7 @@ export async function getTwitterTitle(
         /^\/\w+\/status\/\d+/.exec(url.pathname)
       )
     ) {
-      return undefined;
+      return { type: "notApplicable" };
     }
     const publish = new URL("https://publish.twitter.com/oembed");
     publish.searchParams.set("url", url.href);
@@ -38,7 +46,7 @@ export async function getTwitterTitle(
           response.statusText,
         )}`,
       );
-      return undefined;
+      return { type: "failure", retryable: isRetryableStatus(response.status) };
     }
     const j: unknown = await response.json();
     if (!twitterOembed.is(j)) {
@@ -46,12 +54,18 @@ export async function getTwitterTitle(
       console.warn(
         `${publish.href}: response is not twitterOembed. ${JSON.stringify(j)}`,
       );
-      return undefined;
+      return permanentFailure;
     }
-    return await prettyTwitter(j.html);
+    const title = await prettyTwitter(j.html);
+    if (title == null) {
+      // eslint-disable-next-line no-console
+      console.warn(`prettyTwitter returned undefined. url: ${urlString}`);
+      return permanentFailure;
+    }
+    return { type: "title", title };
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error("getTwitterTitle error", err, urlString);
-    return undefined;
+    return failureFromError(err);
   }
 }
