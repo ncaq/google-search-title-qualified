@@ -3,6 +3,12 @@ import { BackgroundMessage, BackgroundResponse } from "../message";
 import { getTitleCache, saveCache } from "./cache";
 import { getHtmlTitle } from "./get-html-title";
 import { getTwitterTitle } from "./get-twitter";
+import {
+  mergeTitleResults,
+  needsFetch,
+  retryAfterOf,
+  type TitleResult,
+} from "./title-result";
 
 /**
  * バックグラウンド向けのメッセージかを同期的に判定し、
@@ -41,16 +47,29 @@ async function handleMessage(
   if (url.endsWith(".pdf")) {
     return undefined;
   }
-  const cacheTitle = await getTitleCache(url);
-  if (cacheTitle == null) {
-    // TwitterのAPIかHTMLのtitleタグを取得。
-    const title = (await getTwitterTitle(url)) ?? (await getHtmlTitle(url));
-    // あえてPromiseの終了を待たずに非同期でキャッシュを保存します。
-    saveCache(url, title).catch((err: unknown) => {
+  const cache = await getTitleCache(url);
+  // 取得に失敗したこともキャッシュしているので、
+  // まだ取得していないか、一時的な失敗の再取得の期限を過ぎている時だけ取得します。
+  if (!needsFetch(cache, new Date())) {
+    return cache?.title;
+  }
+  const result = await fetchTitle(url);
+  const title = result.type === "title" ? result.title : undefined;
+  // あえてPromiseの終了を待たずに非同期でキャッシュを保存します。
+  saveCache(url, title, retryAfterOf(result, new Date())).catch(
+    (err: unknown) => {
       // eslint-disable-next-line no-console
       console.error("saveCache is error", err, url, title);
-    });
-    return title;
+    },
+  );
+  return title;
+}
+
+/** TwitterのAPIかHTMLのtitleタグからタイトルを取得します。 */
+async function fetchTitle(url: string): Promise<TitleResult> {
+  const twitter = await getTwitterTitle(url);
+  if (twitter.type === "title") {
+    return twitter;
   }
-  return cacheTitle;
+  return mergeTitleResults([twitter, await getHtmlTitle(url)]);
 }
