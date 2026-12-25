@@ -5,19 +5,19 @@
   "scripts": {
     "archive": "git archive HEAD --output=google-search-title-qualified.tar.gz",
     "build": "FORCE_COLOR=1 run-p --print-label --continue-on-error 'build:*'",
-    "build:chrome": "ts-node manifest.json.make.ts chrome && esbuild --bundle --outdir=build/chrome/dist --target=es2024 --define:__BROWSER_TARGET__='\"chrome\"' src/background/main.ts src/content/main.ts src/offscreen/main.ts && yarn copy-assets:chrome",
-    "build:firefox": "ts-node manifest.json.make.ts firefox && esbuild --bundle --outdir=build/firefox/dist --target=firefox115 --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts && yarn copy-assets:firefox",
+    "build:chrome": "ts-node manifest.json.make.ts chrome && esbuild --bundle --outdir=build/chrome/dist --target=es2024 --define:__BROWSER_TARGET__='\"chrome\"' src/background/main.ts src/content/main.ts src/offscreen/main.ts && npm run copy-assets:chrome",
+    "build:firefox": "ts-node manifest.json.make.ts firefox && esbuild --bundle --outdir=build/firefox/dist --target=firefox115 --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts && npm run copy-assets:firefox",
     "copy-assets:chrome": "cp icon-*.png icon.png icon.svg build/chrome/ && mkdir -p build/chrome/asset/offscreen && cp asset/offscreen/index.html build/chrome/asset/offscreen/",
     "copy-assets:firefox": "cp icon-*.png icon.png icon.svg build/firefox/",
     "fix": "FORCE_COLOR=1 run-p --print-label --continue-on-error 'fix:*'",
-    "fix:eslint": "yarn 'lint:eslint' --fix",
-    "fix:prettier": "yarn 'lint:prettier' --write",
+    "fix:eslint": "npm run lint:eslint -- --fix",
+    "fix:prettier": "npm run lint:prettier -- --write",
     "lint": "FORCE_COLOR=1 run-p --print-label --continue-on-error 'lint:*'",
     "lint:eslint": "eslint --max-warnings 0",
     "lint:prettier": "prettier --ignore-path .gitignore --ignore-unknown --check '**/*.{js,jsx,ts,tsx,json,html,css,less,sass,scss,yml,yaml}'",
     "lint:tsc": "tsc --noEmit",
     "lint:web-ext": "web-ext lint --source-dir=build/firefox",
-    "package": "FORCE_COLOR=1 rm -rf build/ && yarn build && run-p --print-label --continue-on-error 'package:*'",
+    "package": "FORCE_COLOR=1 rm -rf build/ && npm run build && run-p --print-label --continue-on-error 'package:*'",
     "package:chrome": "web-ext build --source-dir=build/chrome --artifacts-dir=artifacts --filename='{name}-{version}-chrome.zip'",
     "package:firefox": "web-ext build --source-dir=build/firefox --artifacts-dir=artifacts --filename='{name}-{version}-firefox.zip'",
     "start": "web-ext run --source-dir=build/firefox",
@@ -34,7 +34,6 @@
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
-    "@eslint/compat": "^2.0.3",
     "@eslint/js": "^10.0.1",
     "@types/chrome": "^0.1.36",
     "@types/encoding-japanese": "^2.4.0",
@@ -52,9 +51,13 @@
     "typescript-eslint": "^8.58.0",
     "web-ext": "^9.3.0"
   },
-  "packageManager": "yarn@4.12.0+sha512.f45ab632439a67f8bc759bf32ead036a1f413287b9042726b7cc4818b7b49e14e9423ba49b18f9e06ea4941c1ad062385b1d8760a8d5091a1a31e5f6219afca8",
+  "packageManager": "npm@11.19.1",
   "engines": {
     "node": ">=22.13",
-    "yarn": ">=4.8.0"
+    "npm": ">=11"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "spawn-sync": false
   }
 }
