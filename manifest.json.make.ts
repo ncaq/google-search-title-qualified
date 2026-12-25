@@ -53,6 +53,11 @@ async function newBaseManifest(): Promise<chrome.runtime.ManifestV3> {
         matches: await selectGoogleSearchUrls(),
       },
     ],
+    options_ui: {
+      page: "asset/options/index.html",
+      // 拡張機能の管理画面に埋め込むと狭いので、独立したタブで開きます。
+      open_in_tab: true,
+    },
     host_permissions: ["<all_urls>"],
     permissions: ["alarms", "storage"],
   };
