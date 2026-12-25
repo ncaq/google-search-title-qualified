@@ -11,9 +11,7 @@ declare const __BROWSER_TARGET__: "firefox" | "chrome";
  * FirefoxではOffscreen APIがサポートされていないため、
  * 警告を防ぐために別の関数に分けている。
  */
-export function sendToOffscreen(
-  message: OffscreenMessage,
-): Promise<string | undefined> {
+export function sendToOffscreen(message: OffscreenMessage): Promise<string | undefined> {
   if (__BROWSER_TARGET__ === "firefox") {
     throw new Error("Offscreen API is not supported in Firefox.");
   } else {

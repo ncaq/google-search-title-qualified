@@ -51,15 +51,11 @@ async function ensureOffscreenDocument(): Promise<void> {
 /**
  * Offscreen Documentにメッセージを送信。
  */
-export async function sendToOffscreen(
-  message: OffscreenMessage,
-): Promise<string | undefined> {
+export async function sendToOffscreen(message: OffscreenMessage): Promise<string | undefined> {
   await ensureOffscreenDocument();
   const response: unknown = await runtime.sendMessage(message);
   if (!OffscreenResponse.is(response)) {
-    throw new Error(
-      `response is not OffscreenResponse: ${JSON.stringify(response)}`,
-    );
+    throw new Error(`response is not OffscreenResponse: ${JSON.stringify(response)}`);
   }
   return response ?? undefined;
 }

@@ -34,15 +34,11 @@ function handleMessage(message: OffscreenMessage): OffscreenResponse {
       return title;
     }
     case "queryCharset": {
-      return (
-        dom.querySelector("meta[charset]")?.getAttribute("charset") ?? undefined
-      );
+      return dom.querySelector("meta[charset]")?.getAttribute("charset") ?? undefined;
     }
     case "queryContentType": {
       return (
-        dom
-          .querySelector('meta[http-equiv="Content-Type"]')
-          ?.getAttribute("content") ?? undefined
+        dom.querySelector('meta[http-equiv="Content-Type"]')?.getAttribute("content") ?? undefined
       );
     }
     case "prettyTwitter": {

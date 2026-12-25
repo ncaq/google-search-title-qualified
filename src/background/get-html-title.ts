@@ -8,7 +8,8 @@ export async function getHtmlTitle(url: string): Promise<string | undefined> {
     if (!response.ok) {
       // eslint-disable-next-line no-console
       console.warn(
-        `${url}: response is not ok. Status: ${response.status.toString()}, StatusText: ${JSON.stringify(response.statusText)}`,
+        `${url}: response is not ok. Status: ${response.status.toString()}, ` +
+          `StatusText: ${JSON.stringify(response.statusText)}`,
       );
       return undefined;
     }

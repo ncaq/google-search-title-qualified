@@ -125,7 +125,7 @@ WikipediaやArchWikiのタイトルを意味不明に変換する事案がよく
 
 # How to build
 
-~~~console
+```console
 npm install
 npm run package
-~~~
+```

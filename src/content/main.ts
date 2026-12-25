@@ -22,9 +22,7 @@ function isValidURL(el: Element): boolean {
  * Googleの仕様変更に一番左右されそうな部分。
  */
 function selectLinkElements(el: Element): Element[] {
-  return Array.from(
-    el.querySelectorAll('.yuRUbf a[href^="http"]:not(.fl)'),
-  ).filter(isValidURL);
+  return Array.from(el.querySelectorAll('.yuRUbf a[href^="http"]:not(.fl)')).filter(isValidURL);
 }
 
 /** エントリーポイント。 */
@@ -41,9 +39,7 @@ main(document.documentElement).catch((e: unknown) => {
 document.addEventListener("AutoPagerize_DOMNodeInserted", (event) => {
   if (!(event.target instanceof Element)) {
     throw new Error(
-      `AutoPagerize_DOMNodeInserted: event.target is not Element. ${JSON.stringify(
-        event,
-      )}`,
+      `AutoPagerize_DOMNodeInserted: event.target is not Element. ${JSON.stringify(event)}`,
     );
   }
   main(event.target).catch((e: unknown) => {

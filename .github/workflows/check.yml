@@ -1,19 +1,28 @@
 name: check
 
-permissions:
-  contents: read
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  merge_group:
 
-on: push
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  check:
+  nix-fast-build:
+    name: nix-fast-build
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read # リポジトリコンテンツの読み取り
+      id-token: write # niks3 OIDC認証
+    timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: package.json
-          cache: "npm"
-      - run: npm ci
-      - run: npm run build
-      - run: npm run lint
+          persist-credentials: false
+      - uses: ncaq/nix-composite-action@a1ae154968e9b2bbbefa6f0aabaa00b264ffcf04 # v4.3.1
+      - run: nix run '.#nix-fast-build' -- --skip-cached

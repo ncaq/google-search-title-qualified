@@ -7,9 +7,7 @@ const twitterOembed = t.type({
 });
 
 /** Twitterはブラウザ向けにはSSRしないため、専用のAPIを使ってタイトルを全取得します。 */
-export async function getTwitterTitle(
-  urlString: string,
-): Promise<string | undefined> {
+export async function getTwitterTitle(urlString: string): Promise<string | undefined> {
   try {
     const url = new URL(urlString);
     // TwitterのURLやツイートのURLじゃない場合は`undefined`を返します。
@@ -32,18 +30,15 @@ export async function getTwitterTitle(
     if (!response.ok) {
       // eslint-disable-next-line no-console
       console.warn(
-        `${publish.href}: response is not ok. Status: ${response.status.toString()}, StatusText: ${JSON.stringify(
-          response.statusText,
-        )}`,
+        `${publish.href}: response is not ok. Status: ${response.status.toString()}, ` +
+          `StatusText: ${JSON.stringify(response.statusText)}`,
       );
       return undefined;
     }
     const j: unknown = await response.json();
     if (!twitterOembed.is(j)) {
       // eslint-disable-next-line no-console
-      console.warn(
-        `${publish.href}: response is not twitterOembed. ${JSON.stringify(j)}`,
-      );
+      console.warn(`${publish.href}: response is not twitterOembed. ${JSON.stringify(j)}`);
       return undefined;
     }
     return await prettyTwitter(j.html);

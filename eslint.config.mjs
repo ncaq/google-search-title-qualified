@@ -20,10 +20,7 @@ export default defineConfig(
   flatConfigs.typescript,
   {
     rules: {
-      "import-x/order": [
-        "warn",
-        { alphabetize: { order: "asc", orderImportKind: "asc" } },
-      ],
+      "import-x/order": ["warn", { alphabetize: { order: "asc", orderImportKind: "asc" } }],
     },
     settings: {
       "import-x/resolver-next": [

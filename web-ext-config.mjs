@@ -11,10 +11,7 @@ const dir = fs.readdirSync(__dirname);
 
 const ignoreFiles = dir.filter(
   (file) =>
-    !(
-      ["asset", "dist", "LICENSE", "manifest.json"].includes(file) ||
-      file.startsWith("icon")
-    ),
+    !(["asset", "dist", "LICENSE", "manifest.json"].includes(file) || file.startsWith("icon")),
 );
 
 export default {
