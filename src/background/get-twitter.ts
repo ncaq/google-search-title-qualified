@@ -2,9 +2,9 @@ import * as t from "io-ts";
 import { prettyTwitter } from "./dom-parser-client";
 import { fetchPage } from "./fetch-page";
 import {
-  failureFromError,
   isRetryableStatus,
   permanentFailure,
+  retryableFailure,
   type TitleResult,
 } from "./title-result";
 
@@ -66,6 +66,6 @@ export async function getTwitterTitle(urlString: string): Promise<TitleResult> {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error("getTwitterTitle error", err, urlString);
-    return failureFromError(err);
+    return retryableFailure;
   }
 }

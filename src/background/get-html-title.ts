@@ -1,15 +1,16 @@
 import { extractTitle } from "./extract-title";
 import { fetchPage } from "./fetch-page";
 import {
-  failureFromError,
   isRetryableStatus,
   permanentFailure,
+  retryableFailure,
   type TitleResult,
 } from "./title-result";
 
 /** URLからHTMLを取得解析してタイトルを取得します */
 export async function getHtmlTitle(url: string): Promise<TitleResult> {
-  // 不正なURLに対して`fetch`が投げる`TypeError`をネットワークエラーと混同しないように、先に検査します。
+  // 不正なURLは何度取得しても結果が変わらないので、
+  // `fetch`が例外を投げて一時的な失敗に分類される前に検査します。
   if (!URL.canParse(url)) {
     // eslint-disable-next-line no-console
     console.warn(`getHtmlTitle: url is invalid. url: ${url}`);
@@ -34,7 +35,7 @@ export async function getHtmlTitle(url: string): Promise<TitleResult> {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error("getHtmlTitle error", err, url);
-    return failureFromError(err);
+    return retryableFailure;
   }
 }
 

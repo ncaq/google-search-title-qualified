@@ -14,13 +14,26 @@ export type TitleResult =
    */
   | { type: "failure"; retryable: boolean };
 
-/** 時間を置いても結果が変わらないと思われる失敗。 */
+/**
+ * 時間を置いても結果が変わらないと思われる失敗。
+ * 404やtitle要素が無いなど、ページの側に原因があると確認出来た時だけ使います。
+ */
 export const permanentFailure: TitleResult = {
   type: "failure",
   retryable: false,
 };
 
-/** 時間を置けば成功するかもしれない失敗。 */
+/**
+ * 時間を置けば成功するかもしれない失敗。
+ * 取得中に例外が投げられた時もこちらに分類します。
+ * タイムアウトやネットワークエラーの他に、
+ * Offscreen Documentとの通信の失敗のような拡張機能の側の問題も例外になります。
+ * 例外の種類はブラウザやバージョンによって異なり、
+ * 例えばタイムアウトが`TimeoutError`ではなく`AbortError`になるブラウザがあるので、
+ * 例外の種類では分類しません。
+ * ページの側に原因があると確認出来ていない失敗を長期間キャッシュすると、
+ * 取得出来るはずのタイトルが古いキャッシュとして削除されるまで取得出来なくなります。
+ */
 export const retryableFailure: TitleResult = {
   type: "failure",
   retryable: true,
@@ -42,23 +55,6 @@ export const retryIntervalMilliSeconds = 60 * 60 * 1000;
  */
 export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 429 || (500 <= status && status < 600);
-}
-
-/**
- * 取得中に投げられた例外が一時的な失敗を表しているかを判定します。
- * `AbortSignal.timeout`によるタイムアウトは`TimeoutError`という名前の`DOMException`になり、
- * `fetch`やレスポンスボディの読み取りのネットワークエラーは`TypeError`になります。
- */
-export function isRetryableError(err: unknown): boolean {
-  if (err instanceof DOMException) {
-    return err.name === "TimeoutError";
-  }
-  return err instanceof TypeError;
-}
-
-/** 取得中に投げられた例外を失敗に分類します。 */
-export function failureFromError(err: unknown): TitleResult {
-  return isRetryableError(err) ? retryableFailure : permanentFailure;
 }
 
 /**
