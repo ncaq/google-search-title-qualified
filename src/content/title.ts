@@ -59,10 +59,10 @@ async function replace(url: string, link: Element): Promise<void> {
   if (!(titleElement instanceof HTMLElement)) {
     throw new Error("titleElement is not HTMLElement");
   }
+  // Googleが提供するタイトルです。
+  const googleTitle = titleElement.textContent;
   // 省略記号によってタイトルの長さが水増しされていることがあるので、省略記号っぽいものは除去します。
-  const oldTitle = titleElement.textContent
-    ? titleElement.textContent.replace("...", "")
-    : "";
+  const oldTitle = googleTitle.replace("...", "");
   if (newTitle.length < oldTitle.length) {
     // 古いタイトルの方が長い場合取得失敗の可能性が高いので、置き換えを行いません。
     return;
@@ -74,6 +74,16 @@ async function replace(url: string, link: Element): Promise<void> {
   // 異常な長さを検出することが目的なので日本語と英語の長さの違いなどは考慮しません。
   if (newTitle.length > 500) {
     return;
+  }
+  // 置き換えるとGoogleが提供するタイトルは画面から消えてしまうので、
+  // マウスホバーのツールチップで確認できるように`title`属性へ残します。
+  // 省略されていることも含めてGoogleの表示を確認したいので、省略記号を除去する前のものを入れます。
+  // 既に`title`属性がある場合は、
+  // Googleが付けたものか以前の置き換えで残したものなので、
+  // 置き換え後のタイトルで潰してしまわないように上書きしません。
+  // タイトルが変わらない場合は表示と同じ内容のツールチップが出るだけなので付けません。
+  if (titleElement.title === "" && googleTitle !== newTitle) {
+    titleElement.title = googleTitle;
   }
   // 改行コードを反映させたいのでtextContentではなくinnerTextを使って代入する。
   titleElement.innerText = newTitle;
