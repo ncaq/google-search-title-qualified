@@ -24,10 +24,10 @@ interface TitleCache {
 }
 
 /** タイトルをキャッシュするためのテーブル。 */
-const titleCacheTable = db.table("titleCache") as Dexie.Table<
+const titleCacheTable: Dexie.Table<TitleCache, string> = db.table<
   TitleCache,
   string
->;
+>("titleCache");
 
 /** URLを使ってタイトルをキャッシュから取得します。 */
 export async function getTitleCache(url: string): Promise<string | undefined> {
@@ -73,6 +73,18 @@ const cacheCleanupIntervalMinutes = 24 * 60;
 const CACHE_CLEANUP_ALARM = "cache-cleanup" as const;
 
 /**
+ * キャッシュクリーンアップ用のアラームを作成します。
+ * `webextension-polyfill`は`alarms.create`をラップしないので、
+ * 型定義では`Promise`でも実行環境によっては`undefined`が返ります。
+ * 戻り値のメソッドを直接呼ぶと例外になりうるので`await`で受けます。
+ */
+async function createCacheCleanupAlarm(): Promise<void> {
+  await alarms.create(CACHE_CLEANUP_ALARM, {
+    periodInMinutes: cacheCleanupIntervalMinutes,
+  });
+}
+
+/**
  * キャッシュ管理システムを起動する。
  * プログラムの起動時に有効になることを想定しています。
  **/
@@ -85,7 +97,8 @@ export function bootCacheManager(): void {
       clearOldCacheFloating();
     }
   });
-  alarms.create(CACHE_CLEANUP_ALARM, {
-    periodInMinutes: cacheCleanupIntervalMinutes,
+  createCacheCleanupAlarm().catch((err: unknown) => {
+    // eslint-disable-next-line no-console
+    console.error("createCacheCleanupAlarm is error.", err);
   });
 }

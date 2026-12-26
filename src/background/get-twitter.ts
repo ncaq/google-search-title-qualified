@@ -13,15 +13,13 @@ export async function getTwitterTitle(
   try {
     const url = new URL(urlString);
     // TwitterのURLやツイートのURLじゃない場合は`undefined`を返します。
-    if (
-      !(
-        (url.hostname === "twitter.com" ||
-          url.hostname === "mobile.twitter.com" ||
-          url.hostname === "x.com" ||
-          url.hostname === "mobile.x.com") &&
-        /^\/\w+\/status\/\d+/.exec(url.pathname)
-      )
-    ) {
+    if (!(
+      (url.hostname === "twitter.com" ||
+        url.hostname === "mobile.twitter.com" ||
+        url.hostname === "x.com" ||
+        url.hostname === "mobile.x.com") &&
+      /^\/\w+\/status\/\d+/.exec(url.pathname)
+    )) {
       return undefined;
     }
     const publish = new URL("https://publish.twitter.com/oembed");
