@@ -1,41 +1,41 @@
-import { Sema } from "async-sema";
 import { runtime } from "webextension-polyfill";
+import { newFetchSemaphore } from "../fetch-semaphore";
 import { BackgroundResponse } from "../message";
 
 /**
  * 求められるままネットワークコネクションを開きまくるとブラウザの動作に支障が出ることと、
  * 閉じたページのタイトルを取得し続けるのは無駄なので、
  * ページ単位で制限を設けます。
+ * 上限はユーザの設定値そのままです。
  */
-const fetchSema = new Sema(3);
+const fetchSemaphore = newFetchSemaphore(1);
 
 /**
  * ページ内容のタイトルをセマフォの制限付きでbackgroundから取得します。
  * `try`に伴った`let`を書きたくなかったので分けました。
  */
 async function fetchBackground(url: string): Promise<string | undefined> {
-  await fetchSema.acquire();
   try {
-    const newTitle: unknown = await runtime.sendMessage({
-      target: "background",
-      type: "getTitle",
-      url,
+    return await fetchSemaphore.run(async () => {
+      const newTitle: unknown = await runtime.sendMessage({
+        target: "background",
+        type: "getTitle",
+        url,
+      });
+      if (!BackgroundResponse.is(newTitle)) {
+        // プログラミングミスなので例外を投げます。
+        throw new Error(
+          `newTitle !== "string": typeof newTitle is ${typeof newTitle}, newTitle: ${JSON.stringify(
+            newTitle,
+          )}`,
+        );
+      }
+      return newTitle ?? undefined;
     });
-    if (!BackgroundResponse.is(newTitle)) {
-      // プログラミングミスなので例外を投げます。
-      throw new Error(
-        `newTitle !== "string": typeof newTitle is ${typeof newTitle}, newTitle: ${JSON.stringify(
-          newTitle,
-        )}`,
-      );
-    }
-    return newTitle ?? undefined;
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error("fetchBackground is error.", err);
     return undefined;
-  } finally {
-    fetchSema.release();
   }
 }
 

@@ -3,21 +3,38 @@ import { queryTitle } from "./dom-parser-client";
 import { detectEncoding, type Encoding } from "./encoding";
 
 /**
+ * 本文まで読み終えたページの取得結果。
+ * ネットワークを使う本文の読み取りと、使わないタイトルの解析を分けるために、
+ * `Response`から必要なものだけを取り出して持ちます。
+ */
+export interface FetchedPage {
+  /**
+   * 本文。
+   * 文字コードはまだ不明で、
+   * `encodingJapanese`は`string`に完全になってない`Array`を要求するため、
+   * `blob`で持ちます。
+   */
+  blob: Blob;
+  /** レスポンスヘッダ。文字コードの推定に使います。 */
+  headers: Headers;
+  /** リダイレクトを辿ったあとの最終的なURL。 */
+  url: string;
+}
+
+/**
  * ページの取得結果を受け取り、そのページのタイトルを抽出します。
- * ページの取得結果の文字コードなどはまだ不明なので、blobを取得できるResponseを受け取ります。
  */
 export async function extractTitle(
-  response: Response,
+  page: FetchedPage,
 ): Promise<string | undefined> {
-  // `encodingJapanese`は`string`に完全になってない`Array`を要求するため、`blob`でレスポンスを消費します。
-  const blob = await response.blob();
+  const { blob } = page;
   const text = await blob.text();
   // エンコードを推定します。
-  const encoding = await detectEncoding(response.headers, text);
+  const encoding = await detectEncoding(page.headers, text);
   // エンコードを取得できなかったら警告を出力します。
   if (encoding == null) {
     // eslint-disable-next-line no-console
-    console.warn("extractTitle: encoding is undefined, URL:", response.url);
+    console.warn("extractTitle: encoding is undefined, URL:", page.url);
     return undefined;
   }
   // UTF-8の場合変換は必要ありません。

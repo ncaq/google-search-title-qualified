@@ -5,10 +5,10 @@
   "scripts": {
     "archive": "git archive HEAD --output=google-search-title-qualified.tar.gz",
     "build": "FORCE_COLOR=1 run-p --print-label --continue-on-error 'build:*'",
-    "build:chrome": "ts-node manifest.json.make.ts chrome && esbuild --bundle --outdir=build/chrome/dist --target=es2024 --define:__BROWSER_TARGET__='\"chrome\"' src/background/main.ts src/content/main.ts src/offscreen/main.ts && yarn copy-assets:chrome",
-    "build:firefox": "ts-node manifest.json.make.ts firefox && esbuild --bundle --outdir=build/firefox/dist --target=firefox115 --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts && yarn copy-assets:firefox",
-    "copy-assets:chrome": "cp icon-*.png icon.png icon.svg build/chrome/ && mkdir -p build/chrome/asset/offscreen && cp asset/offscreen/index.html build/chrome/asset/offscreen/",
-    "copy-assets:firefox": "cp icon-*.png icon.png icon.svg build/firefox/",
+    "build:chrome": "ts-node manifest.json.make.ts chrome && esbuild --bundle --outdir=build/chrome/dist --target=es2024 --define:__BROWSER_TARGET__='\"chrome\"' src/background/main.ts src/content/main.ts src/offscreen/main.ts src/options/main.ts && yarn copy-assets:chrome",
+    "build:firefox": "ts-node manifest.json.make.ts firefox && esbuild --bundle --outdir=build/firefox/dist --target=firefox115 --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts src/options/main.ts && yarn copy-assets:firefox",
+    "copy-assets:chrome": "cp icon-*.png icon.png icon.svg build/chrome/ && mkdir -p build/chrome/asset/offscreen && cp asset/offscreen/index.html build/chrome/asset/offscreen/ && mkdir -p build/chrome/asset/options && cp asset/options/index.html build/chrome/asset/options/",
+    "copy-assets:firefox": "cp icon-*.png icon.png icon.svg build/firefox/ && mkdir -p build/firefox/asset/options && cp asset/options/index.html build/firefox/asset/options/",
     "fix": "FORCE_COLOR=1 run-p --print-label --continue-on-error 'fix:*'",
     "fix:eslint": "yarn 'lint:eslint' --fix",
     "fix:prettier": "yarn 'lint:prettier' --write",
@@ -21,7 +21,7 @@
     "package:chrome": "web-ext build --source-dir=build/chrome --artifacts-dir=artifacts --filename='{name}-{version}-chrome.zip'",
     "package:firefox": "web-ext build --source-dir=build/firefox --artifacts-dir=artifacts --filename='{name}-{version}-firefox.zip'",
     "start": "web-ext run --source-dir=build/firefox",
-    "watch": "ts-node manifest.json.make.ts firefox && esbuild --bundle --watch --outdir=build/firefox/dist --target=firefox115 --sourcemap --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts"
+    "watch": "ts-node manifest.json.make.ts firefox && esbuild --bundle --watch --outdir=build/firefox/dist --target=firefox115 --sourcemap --define:__BROWSER_TARGET__='\"firefox\"' src/background/main.ts src/content/main.ts src/options/main.ts"
   },
   "dependencies": {
     "async-sema": "^3.1.1",

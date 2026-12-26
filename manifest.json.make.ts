@@ -53,6 +53,9 @@ async function newBaseManifest(): Promise<chrome.runtime.ManifestV3> {
         matches: await selectGoogleSearchUrls(),
       },
     ],
+    options_ui: {
+      page: "asset/options/index.html",
+    },
     host_permissions: ["<all_urls>"],
     permissions: ["alarms", "storage"],
   };
