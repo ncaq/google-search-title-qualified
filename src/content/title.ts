@@ -1,6 +1,7 @@
 import { Sema } from "async-sema";
 import { runtime } from "webextension-polyfill";
-import { BackgroundResponse } from "../message";
+import { BackgroundResponse, type TitleResult } from "../message";
+import { decideTitle } from "./decide-title";
 
 /**
  * 求められるままネットワークコネクションを開きまくるとブラウザの動作に支障が出ることと、
@@ -13,23 +14,23 @@ const fetchSema = new Sema(3);
  * ページ内容のタイトルをセマフォの制限付きでbackgroundから取得します。
  * `try`に伴った`let`を書きたくなかったので分けました。
  */
-async function fetchBackground(url: string): Promise<string | undefined> {
+async function fetchBackground(url: string): Promise<TitleResult | undefined> {
   await fetchSema.acquire();
   try {
-    const newTitle: unknown = await runtime.sendMessage({
+    const response: unknown = await runtime.sendMessage({
       target: "background",
       type: "getTitle",
       url,
     });
-    if (!BackgroundResponse.is(newTitle)) {
+    if (!BackgroundResponse.is(response)) {
       // プログラミングミスなので例外を投げます。
       throw new Error(
-        `newTitle !== "string": typeof newTitle is ${typeof newTitle}, newTitle: ${JSON.stringify(
-          newTitle,
+        `response is not BackgroundResponse: typeof response is ${typeof response}, response: ${JSON.stringify(
+          response,
         )}`,
       );
     }
-    return newTitle ?? undefined;
+    return response ?? undefined;
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error("fetchBackground is error.", err);
@@ -46,9 +47,9 @@ async function fetchBackground(url: string): Promise<string | undefined> {
  */
 async function replace(url: string, link: Element): Promise<void> {
   // backgroundから未省略のタイトルを取得します。
-  const newTitle = await fetchBackground(url);
-  // 非対応の場合などでタイトルが帰ってこないことがあり、その場合正常に終了します。
-  if (newTitle == null) {
+  const result = await fetchBackground(url);
+  // 非対応の場合などでタイトルもエラーステータスコードも帰ってこないことがあり、その場合正常に終了します。
+  if (result?.title == null && result?.errorStatus == null) {
     return;
   }
   // 該当の検索結果からタイトル部分を表示するDOMを取得します。
@@ -59,20 +60,8 @@ async function replace(url: string, link: Element): Promise<void> {
   if (!(titleElement instanceof HTMLElement)) {
     throw new Error("titleElement is not HTMLElement");
   }
-  // 省略記号によってタイトルの長さが水増しされていることがあるので、省略記号っぽいものは除去します。
-  const oldTitle = titleElement.textContent
-    ? titleElement.textContent.replace("...", "")
-    : "";
-  if (newTitle.length < oldTitle.length) {
-    // 古いタイトルの方が長い場合取得失敗の可能性が高いので、置き換えを行いません。
-    return;
-  }
-  // リンクが異常に長いことがあります。
-  // 間違えてtitleタグが閉じられてないとか、
-  // HTMLじゃないものをHTMLとして認識してしまっていると言ったケースです。
-  // その場合置き換えを行いません。
-  // 異常な長さを検出することが目的なので日本語と英語の長さの違いなどは考慮しません。
-  if (newTitle.length > 500) {
+  const newTitle = decideTitle(titleElement.textContent, result);
+  if (newTitle == null) {
     return;
   }
   // 改行コードを反映させたいのでtextContentではなくinnerTextを使って代入する。

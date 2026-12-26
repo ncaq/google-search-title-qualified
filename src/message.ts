@@ -9,7 +9,25 @@ export type GetTitleMessage = t.TypeOf<typeof getTitleMessage>;
 
 export const BackgroundMessage = getTitleMessage;
 export type BackgroundMessage = t.TypeOf<typeof BackgroundMessage>;
-export const BackgroundResponse = t.union([t.string, t.undefined, t.null]);
+/**
+ * ページのタイトルの取得結果。
+ * メッセージとしてシリアライズされると`undefined`のプロパティは消えることがあるので、
+ * プロパティの欠落を許容する`partial`で定義します。
+ */
+export const TitleResult = t.partial({
+  /** ページのタイトル。取得出来なかった場合は存在しません。 */
+  title: t.string,
+  /**
+   * タイトルに追記するべきHTTPのエラーステータスコード。
+   * 404などのページが存在しないことを示すものと、
+   * 500などのサーバ側の一時的な失敗を示すものだけが入り、
+   * 追記するべきでない場合は存在しません。
+   */
+  errorStatus: t.number,
+});
+export type TitleResult = t.TypeOf<typeof TitleResult>;
+
+export const BackgroundResponse = t.union([TitleResult, t.undefined, t.null]);
 export type BackgroundResponse = t.TypeOf<typeof BackgroundResponse>;
 
 export const QueryTitleMessage = t.type({

@@ -1,6 +1,7 @@
 import sub from "date-fns/sub";
 import type { Dexie } from "dexie";
 import { alarms } from "webextension-polyfill";
+import type { TitleResult } from "../message";
 import { db } from "./database";
 
 /** IndexedDBに格納するエントリ */
@@ -16,6 +17,12 @@ interface TitleCache {
    */
   title: string | undefined;
   /**
+   * タイトルに追記するべきHTTPのエラーステータスコード。
+   * インデックスしないのでデータベースのバージョンは上げていません。
+   * このフィールドを追加する前に保存されたエントリには存在しません。
+   */
+  errorStatus?: number | undefined;
+  /**
    * 定期的にキャッシュをクリアしてサイズを節約し、
    * データをある程度最新のものに保つために、
    * 生成日を保存してインデックスしておきます。
@@ -29,17 +36,32 @@ const titleCacheTable = db.table("titleCache") as Dexie.Table<
   string
 >;
 
-/** URLを使ってタイトルをキャッシュから取得します。 */
-export async function getTitleCache(url: string): Promise<string | undefined> {
-  return (await titleCacheTable.get(url))?.title;
+/**
+ * URLを使ってタイトルの取得結果をキャッシュから取得します。
+ * タイトルも追記するステータスコードも無いエントリは、
+ * 使える情報が無く再取得するべきなので、キャッシュが無いものとして扱います。
+ */
+export async function getTitleCache(
+  url: string,
+): Promise<TitleResult | undefined> {
+  const entry = await titleCacheTable.get(url);
+  if (entry == null || (entry.title == null && entry.errorStatus == null)) {
+    return undefined;
+  }
+  return { title: entry.title, errorStatus: entry.errorStatus };
 }
 
 /** キャッシュを保存します。 */
 export async function saveCache(
   url: string,
-  title: string | undefined,
+  { title, errorStatus }: TitleResult,
 ): Promise<string> {
-  return titleCacheTable.put({ url, title, createdAt: new Date() });
+  return titleCacheTable.put({
+    url,
+    title,
+    errorStatus,
+    createdAt: new Date(),
+  });
 }
 
 /** 古いキャッシュを削除します。 */
