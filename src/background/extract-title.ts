@@ -1,17 +1,20 @@
 import { convert } from "encoding-japanese";
 import { queryTitle } from "./dom-parser-client";
 import { detectEncoding, type Encoding } from "./encoding";
+import { maxBodyBytes, readBodyPrefix } from "./read-body-prefix";
 
 /**
  * ページの取得結果を受け取り、そのページのタイトルを抽出します。
- * ページの取得結果の文字コードなどはまだ不明なので、blobを取得できるResponseを受け取ります。
+ * ページの取得結果の文字コードなどはまだ不明なので、バイト列を取得できるResponseを受け取ります。
  */
 export async function extractTitle(
   response: Response,
 ): Promise<string | undefined> {
-  // `encodingJapanese`は`string`に完全になってない`Array`を要求するため、`blob`でレスポンスを消費します。
-  const blob = await response.blob();
-  const text = await blob.text();
+  // 巨大なページを最後まで転送しないように、ボディは先頭の一定量だけ読み込みます。
+  // `encodingJapanese`は`string`に完全になってない`Array`を要求するため、バイト列でレスポンスを消費します。
+  const bytes = await readBodyPrefix(response, maxBodyBytes);
+  // 文字コードの手がかりを探すために、まずはUTF-8として解釈します。
+  const text = new TextDecoder().decode(bytes);
   // エンコードを推定します。
   const encoding = await detectEncoding(response.headers, text);
   // エンコードを取得できなかったら警告を出力します。
@@ -26,10 +29,7 @@ export async function extractTitle(
   }
   // 他のエンコードでencoding-japaneseが対応しているものは変換を試みます。
   if (["SJIS", "EUCJP"].includes(encoding)) {
-    return encodingJapaneseTitle(
-      new Uint8Array(await blob.arrayBuffer()),
-      encoding,
-    );
+    return encodingJapaneseTitle(bytes, encoding);
   }
   // 対応していないエンコードの場合は警告を出力します。
   // eslint-disable-next-line no-console
