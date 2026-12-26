@@ -3,6 +3,7 @@ import { BackgroundMessage, BackgroundResponse } from "../message";
 import { getTitleCache, saveCache } from "./cache";
 import { getHtmlTitle } from "./get-html-title";
 import { getTwitterTitle } from "./get-twitter";
+import { getYoutubeTitle } from "./get-youtube";
 
 /**
  * バックグラウンド向けのメッセージかを同期的に判定し、
@@ -43,8 +44,11 @@ async function handleMessage(
   }
   const cacheTitle = await getTitleCache(url);
   if (cacheTitle == null) {
-    // TwitterのAPIかHTMLのtitleタグを取得。
-    const title = (await getTwitterTitle(url)) ?? (await getHtmlTitle(url));
+    // TwitterのAPIかYouTubeのAPIかHTMLのtitleタグを取得。
+    const title =
+      (await getTwitterTitle(url)) ??
+      (await getYoutubeTitle(url)) ??
+      (await getHtmlTitle(url));
     // あえてPromiseの終了を待たずに非同期でキャッシュを保存します。
     saveCache(url, title).catch((err: unknown) => {
       // eslint-disable-next-line no-console
