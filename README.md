@@ -60,6 +60,10 @@ It only fetches the top-level HTML.
 This add-on does not increase the data traffic as much as you might think.
 However, if you are using a mobile connection, you should be careful.
 
+If you want to stop the data traffic temporarily,
+you can suspend fetching titles from the options page of this add-on.
+You don't need to disable the add-on itself.
+
 # Japanese
 
 これはGoogleの検索結果ページを書き換えて、
@@ -112,6 +116,10 @@ WikipediaやArchWikiのタイトルを意味不明に変換する事案がよく
 トップレベルのHTMLしか取得しないので、
 意外とそこまで通信量は増えませんが、
 モバイル回線を使っている場合には注意が必要です。
+
+通信を一時的に止めたい場合は、
+このアドオンの設定画面からタイトルの取得を一時停止できます。
+アドオン自体を無効にする必要はありません。
 
 # screenshot
 

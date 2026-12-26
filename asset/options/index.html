@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>google-search-title-qualified options</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="/dist/options/main.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>google-search-title-qualified</h1>
+      <label>
+        <input type="checkbox" id="suspended" disabled />
+        <span lang="en">Suspend fetching titles</span>
+        /
+        <span lang="ja">タイトルの取得を一時停止する</span>
+      </label>
+      <p lang="en">
+        While suspended, this add-on does not access the pages in the search
+        results, so it does not use any data traffic. The titles are left as
+        Google shows them.
+      </p>
+      <p lang="ja">
+        一時停止している間は検索結果のページにアクセスしないので、通信量が増えません。
+        タイトルはGoogleが表示したままになります。
+      </p>
+      <p id="status" role="status"></p>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 import { isLeft } from "fp-ts/lib/Either";
 import { BackgroundMessage, BackgroundResponse } from "../message";
+import { loadSuspended } from "../settings";
 import { getTitleCache, saveCache } from "./cache";
 import { getHtmlTitle } from "./get-html-title";
 import { getTwitterTitle } from "./get-twitter";
@@ -37,6 +38,13 @@ async function handleMessage(
   message: BackgroundMessage,
 ): Promise<BackgroundResponse> {
   const { url } = message;
+  // 一時停止中は通信を発生させないことが目的ですが、
+  // キャッシュがあるページだけ書き換わると動作しているのか分かりにくいので、
+  // キャッシュも見ずに何も返しません。
+  // タイトルの取得は全てこのメッセージを経由するので、判定はここだけで行います。
+  if (await loadSuspended()) {
+    return undefined;
+  }
   // PDFは読み込まない
   if (url.endsWith(".pdf")) {
     return undefined;
