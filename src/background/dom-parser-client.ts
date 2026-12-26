@@ -1,3 +1,4 @@
+import { queryTitleFromDocument } from "../query-title";
 import { sendToOffscreen } from "./offscreen-client";
 
 /**
@@ -24,13 +25,14 @@ function checkDOMParser(): boolean {
 const workDOMParser: boolean = checkDOMParser();
 
 /**
- * `title`を取得します。
+ * ページのタイトルを取得します。
+ * `title`要素が無いか空の場合は`og:title`などにフォールバックします。
  */
 export async function queryTitle(text: string): Promise<string | undefined> {
   if (workDOMParser) {
     const domParser = new DOMParser();
     const dom = domParser.parseFromString(text, "text/html");
-    return dom.querySelector("title")?.textContent ?? undefined;
+    return queryTitleFromDocument(dom);
   } else {
     return await sendToOffscreen({
       target: "offscreen",

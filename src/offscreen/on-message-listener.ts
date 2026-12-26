@@ -1,5 +1,6 @@
 import { isLeft } from "fp-ts/lib/Either";
 import { OffscreenMessage, OffscreenResponse } from "../message";
+import { queryTitleFromDocument } from "../query-title";
 
 /**
  * Offscreen Document向けのメッセージかを同期的に判定し、
@@ -30,8 +31,7 @@ function handleMessage(message: OffscreenMessage): OffscreenResponse {
   const dom = domParser.parseFromString(message.html, "text/html");
   switch (message.type) {
     case "queryTitle": {
-      const title = dom.querySelector("title")?.textContent ?? undefined;
-      return title;
+      return queryTitleFromDocument(dom);
     }
     case "queryCharset": {
       return (
