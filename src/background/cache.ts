@@ -4,7 +4,7 @@ import { alarms } from "webextension-polyfill";
 import { db } from "./database";
 
 /** IndexedDBに格納するエントリ */
-interface TitleCache {
+export interface TitleCache {
   /**
    * URLをユニークなプライマリキーにすることで変換する手間を節約。
    * ユニークキーから簡単に単一の値を取得する方法はDexieでは見つかりませんでした。
@@ -15,6 +15,13 @@ interface TitleCache {
    * 取得出来なかった場合も出来なかったことを保存。
    */
   title: string | undefined;
+  /**
+   * タイトルを取得出来なかった場合に、この日時以降なら取得し直して良いことを表します。
+   * タイムアウトのような一時的な失敗の時だけ設定します。
+   * 設定されていない失敗は、古いキャッシュとして削除されるまで取得し直しません。
+   * インデックスしないのでスキーマの変更は不要です。
+   */
+  retryAfter?: Date;
   /**
    * 定期的にキャッシュをクリアしてサイズを節約し、
    * データをある程度最新のものに保つために、
@@ -29,17 +36,30 @@ const titleCacheTable = db.table("titleCache") as Dexie.Table<
   string
 >;
 
-/** URLを使ってタイトルをキャッシュから取得します。 */
-export async function getTitleCache(url: string): Promise<string | undefined> {
-  return (await titleCacheTable.get(url))?.title;
+/**
+ * URLを使ってキャッシュのエントリを取得します。
+ * まだ取得していないことと、取得したがタイトルが無かったことを呼び出し側が区別出来るように、
+ * タイトルではなくエントリを返します。
+ */
+export async function getTitleCache(
+  url: string,
+): Promise<TitleCache | undefined> {
+  return titleCacheTable.get(url);
 }
 
 /** キャッシュを保存します。 */
 export async function saveCache(
   url: string,
   title: string | undefined,
+  retryAfter: Date | undefined,
 ): Promise<string> {
-  return titleCacheTable.put({ url, title, createdAt: new Date() });
+  return titleCacheTable.put({
+    url,
+    title,
+    // 値が無い時はキー自体を作らず、既存のエントリと同じ形で保存します。
+    ...(retryAfter != null ? { retryAfter } : {}),
+    createdAt: new Date(),
+  });
 }
 
 /** 古いキャッシュを削除します。 */
